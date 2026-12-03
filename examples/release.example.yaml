@@ -1,0 +1,36 @@
+# Paths are relative to this YAML file. Replace them with frozen, successful source snapshots.
+# This is a schema example, not a claim that the supplied sources cover a particular game patch.
+release_id: poe1-example-001
+key_id: your-publisher-key
+notes: Replace the example coverage and license with reviewed values before publication.
+sources:
+  gems: ../source-data/gems.sqlite
+datasets:
+  - dataset_id: pob.gems
+    alias: pob_gems
+    title: 技能石
+    description: 技能石及逐等级属性
+    contract_version: 1.0.0
+    sources:
+      - title: Reviewed skill gem source
+        license: REVIEW_REQUIRED
+    bindings:
+      - context:
+          game: poe1
+          realm: international
+          patch: '3.29'
+        source: gems
+    tables:
+      - name: pob_gems
+        description: 技能石
+        primary_key: [gem_entity_id]
+        columns:
+          - {name: gem_entity_id, type: TEXT, meaning: 稳定标识, nullable: false}
+          - {name: name, type: TEXT, meaning: 英文名}
+          - {name: gem_type, type: TEXT, meaning: 主动或辅助}
+          - {name: description, type: TEXT, meaning: 技能说明}
+        search:
+          title: name
+          text: [name, description]
+    examples:
+      - SELECT gem_entity_id, name FROM pob_gems.pob_gems ORDER BY gem_entity_id LIMIT 10

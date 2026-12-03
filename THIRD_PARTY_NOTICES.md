@@ -1,0 +1,13 @@
+# Third-party materials / 第三方材料
+
+The root MIT license covers original Wendao code and documentation. Path of Exile is a game by Grinding Gear Games. This community plugin is independent of GGG, Tencent, the PoB project, and the DSH project.
+
+| Material | Source and treatment |
+|---|---|
+| PoB headless worker | `packages/wendao/assets/domain/HeadlessWorker.lua` adapts functions from the Community Fork's `src/HeadlessWrapper.lua`. The upstream notice is included in [PathOfBuilding.md](packages/wendao/assets/licenses/PathOfBuilding.md). The economy and translation readers originated in the Wendao data-platform project. |
+| PoB Windows engine | Built from [PathOfBuildingCommunity/PathOfBuilding v2.68.1](https://github.com/PathOfBuildingCommunity/PathOfBuilding/tree/a41fec6c20f822a658ae5df1273e8c69d5969bac). The source repository contains the packaging recipe. A full Windows kit also contains the upstream Lua modules, selected game data and prebuilt runtime libraries. The engine archive includes upstream LICENSE.md and engine.json with the exact commit and a SHA-256 inventory of the included DLLs. |
+| Native libraries | LuaJIT, compression and other runtime components retain their upstream terms. For the Microsoft runtime libraries, check the applicable Visual Studio redistribution terms for the actual files being offered. Review individual components before hosting a binary kit. [Upstream notices](https://github.com/PathOfBuildingCommunity/PathOfBuilding/blob/a41fec6c20f822a658ae5df1273e8c69d5969bac/LICENSE.md) · [Microsoft redistributable files](https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files) |
+| DSH, React and npm packages | DSH and React are supplied by the host. Node dependencies resolve through pnpm-lock.yaml. Zod code is included in the browser build; the packaging script copies its installed license into the plugin. Other installed dependencies carry their own notices. |
+| Market catalogs and offline game data | Official CN and international trade responses are downloaded locally. Independent game-data releases may contain game tables, Wiki text and reviewed documents. Keep attribution and review each source's redistribution terms separately before sharing a snapshot or any kit that contains it. [GGG developer documentation](https://www.pathofexile.com/developer/docs) · [GGG terms](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy) · [CN trade site](https://poe.game.qq.com/trade) |
+
+根目录 MIT 许可证适用于问道原创部分。PoB 派生代码随源码携带上游声明。PoB 运行库从固定上游提交获取；源码、引擎压缩包和插件内分别保留相关许可。公开分发完整 Windows 套件前，还需按具体 DLL 和交易目录的来源核对分发条件。独立游戏资料包按数据集记录来源、署名和许可。

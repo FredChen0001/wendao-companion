@@ -1,0 +1,28 @@
+{
+  "name": "wendao-companion-workspace",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.28.5",
+  "engines": {
+    "node": ">=24.10.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/build.mjs",
+    "pack:plugin": "pnpm --dir packages/wendao pack --pack-destination ../../dist",
+    "data:release": "node packages/wendao/dist/publisher.js",
+    "data:keygen": "node scripts/keygen.mjs",
+    "kit:windows": "pnpm build && pnpm pack:plugin && python3 scripts/windows-kit.py",
+    "trade:restore": "node trade-data/refresh.mjs --restore",
+    "trade:refresh": "node trade-data/refresh.mjs",
+    "check:public": "python3 scripts/check-public-tree.py"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "@types/react": "^19.0.0",
+    "@types/yauzl": "^2.10.3",
+    "@types/yazl": "^3.3.0",
+    "esbuild": "^0.27.0",
+    "typescript": "^5.9.3"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "snapshot": "20261201T063145Z-fdc643b0dbd34bef",
+  "generated_at": "2026-12-01T06:31:45.357Z",
+  "raw": {
+    "cn": {
+      "items": {
+        "url": "https://poe.game.qq.com/api/trade/data/items",
+        "bytes": 507643,
+        "sha256": "60920aba93b3785032d37a439fac5d688b469946737826a2daa3f1eb3e10578a"
+      },
+      "stats": {
+        "url": "https://poe.game.qq.com/api/trade/data/stats",
+        "bytes": 2841030,
+        "sha256": "6eede83827887006df0bc13ac8521a145fc3a29512115ad2a5ba9f8885eda15d"
+      },
+      "filters": {
+        "url": "https://poe.game.qq.com/api/trade/data/filters",
+        "bytes": 21304,
+        "sha256": "a890734b9e3207bc950c9bdfaf025f3a3c25439a1ad96e51117927b96cd5b33d"
+      }
+    },
+    "intl": {
+      "items": {
+        "url": "https://www.pathofexile.com/api/trade/data/items",
+        "bytes": 355770,
+        "sha256": "b7c47700d3c5c098b4b28cd0fae26a97658e41525299ad1e97c5149d842b76c7"
+      },
+      "stats": {
+        "url": "https://www.pathofexile.com/api/trade/data/stats",
+        "bytes": 2152633,
+        "sha256": "8af80503e9cedd1ae3dedcef429d5a2c07d0276a8396ef36c55b59f70fdf528f"
+      },
+      "filters": {
+        "url": "https://www.pathofexile.com/api/trade/data/filters",
+        "bytes": 17503,
+        "sha256": "82c13dd7f7e95483e47f45545f62d95b09b4e55410b4cdb7107b37e6e13e4049"
+      }
+    }
+  },
+  "counts": {
+    "cn": {
+      "items": 6353,
+      "stats": 18165,
+      "filters": 94
+    },
+    "intl": {
+      "items": 6258,
+      "stats": 18678,
+      "filters": 94
+    }
+  }
+}

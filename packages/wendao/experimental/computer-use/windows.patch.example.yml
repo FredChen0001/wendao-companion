@@ -1,0 +1,29 @@
+# Apply to an existing DSH profile after installing the Wendao and official Computer Use bundles.
+# Replace paths and the public key. Never paste the private signing key into DSH settings.
+- id: wendao-companion
+  config:
+    queryNode: 'C:/Program Files/nodejs/node.exe'
+    trustedKeys:
+      - id: your-publisher-key
+        pem: |
+          -----BEGIN PUBLIC KEY-----
+          REPLACE_WITH_YOUR_ED25519_PUBLIC_KEY
+          -----END PUBLIC KEY-----
+    observeEnabled: false
+    inputEnabled: false
+    sampleMs: 2000
+    maxCapturesPerHour: 120
+    analysisIntervalMs: 30000
+    allowedLogPaths:
+      - 'D:/Games/Path of Exile/logs/Client.txt'
+    historyDays: 180
+    queryTimeoutMs: 3000
+
+# The official native CUA plugin must already be present in this profile.
+# Standard sessions use the default cua_run_code entry. Point helperPath at the extracted official helper.
+- id: cua-windows
+  config:
+    helperPath: 'D:/DSHHelpers/cua-windows/dsh-cua-windows.exe'
+    screenshotTarget:
+      longEdge: 1440
+      maxBytes: 786432

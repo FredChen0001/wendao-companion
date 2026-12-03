@@ -1,0 +1,62 @@
+# Dependencies, generated bundles and upstream checkout
+node_modules/
+.pnpm-store/
+dist/
+out/
+coverage/
+.venv/
+__pycache__/
+*.py[cod]
+.cache/
+tmp/
+upstream-pob/
+*.zip
+*.tgz
+*.wdpack
+*.dll
+*.exe
+
+# Local credentials and signing material
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+id_rsa*
+id_ed25519*
+.npmrc
+*.kdbx
+
+# Workspace, snapshots, private research and local exports
+.wendao/
+.dsh/
+/WendaoCompanion/
+/source-data/
+data/
+user-data/
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.log
+*.tmp
+.staging-*/
+# Keep trade-data/manifest.json and the refresh scripts in source control.
+# Raw API responses can also be placed directly here during a manual import.
+/trade-data/*_cn.json
+/trade-data/*_intl.json
+/trade-data/snapshots/
+/trade-data/research/
+/trade-data/.refresh-*/
+/trade-data/.activate-*/
+/agent_read_this.md
+/todo.md
+.DS_Store
+Thumbs.db
+WINDOWS-TOOL-CASES.md
+/dist

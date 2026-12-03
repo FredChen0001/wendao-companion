@@ -1,0 +1,69 @@
+name: Prepare plugin release
+on:
+  workflow_dispatch:
+    inputs:
+      catalog:
+        description: Trade data for this draft (pinned fails if upstream responses changed)
+        type: choice
+        options: [pinned, current]
+        default: pinned
+
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.18.0'
+      - name: Check tag against plugin version
+        run: |
+          version=$(node -p "require('./packages/wendao/package.json').version")
+          [[ "$GITHUB_REF" == "refs/tags/v$version" ]] || { echo "Select the tag v$version"; exit 1; }
+      - name: Build from lockfile
+        env:
+          CATALOG: ${{ inputs.catalog }}
+        run: |
+          npm install -g "$(node -p "require('./package.json').packageManager")"
+          pnpm install --frozen-lockfile
+          pnpm check:public
+          if [[ "$CATALOG" == "current" ]]; then pnpm trade:refresh; else pnpm trade:restore; fi
+          pnpm kit:windows
+          python3 scripts/release-assets.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plugin-release
+          path: dist/release/
+          if-no-files-found: error
+
+  draft:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: plugin-release
+          path: assets
+      - name: Create draft on GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          cd assets
+          sha256sum --check SHA256SUMS
+          flags=()
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then flags+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" --verify-tag --draft "${flags[@]}" \
+            --title "问道助手 $GITHUB_REF_NAME" --notes-file RELEASE-NOTES.md \
+            wendao-windows-kit-*.zip dsh-plugin-wendao-*.tgz SHA256SUMS

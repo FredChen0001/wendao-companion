@@ -1,0 +1,6 @@
+- insert:
+    - id: wendao-companion
+      name: dsh-plugin-wendao
+      config:
+        queryNode: ''
+        trustedKeys: []

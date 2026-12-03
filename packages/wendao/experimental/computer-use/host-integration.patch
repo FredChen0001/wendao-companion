@@ -1,0 +1,146 @@
+--- a/packages/wendao/src/index.ts
++++ b/packages/wendao/src/index.ts
+@@ -3,6 +3,7 @@
+ import type { ToolDefinition, ToolRunContext } from '@deepseek-ai/dsh-tools';
+ import { ToolArgsError, ToolContextUnavailableError } from '@deepseek-ai/dsh-tools';
+ import type {Agent} from '@deepseek-ai/dsh-agent';
++import type {} from '@deepseek-ai/dsh-fs';
+ import { z } from 'zod';
+ import { isAbsolute, join } from 'node:path';
+ import { queryRequest, schemaRequest, searchRequest } from './contracts.ts';
+@@ -12,6 +13,8 @@
+ import { PackManager, type TrustedKey } from './knowledge/packs.ts';
+ import { KnowledgeService } from './knowledge/service.ts';
+ import { PlayerStore, playerRequest } from './player/store.ts';
++import { ObserverService, observerRequest } from '../experimental/computer-use/observer/service.ts';
++import { computerUseEntry } from '../experimental/computer-use/observer/computer-use.ts';
+ 
+ import { PortableLibrary } from './knowledge/portable.ts';
+ 
+@@ -24,15 +27,16 @@
+ import {tradeManifestDate, freshness} from "./trade-catalog.ts";
+ import {gameRules,gameTools,type GameTool} from './game-tools.ts';
+ import type {} from '@deepseek-ai/dsh-commands';
+-import type {ToolCallId} from '@deepseek-ai/dsh-llm';
++import type {ImageBlock, ToolCallId} from '@deepseek-ai/dsh-llm';
+ import {workspaceOf} from './workspace.ts';
+ import {randomUUID} from 'node:crypto';
+ export const name = 'wendao-companion';
+-export const inject = ['tools', 'subprocess', 'agents', 'systemPrompt', 'workspaceRegistry','commands'];
++export const inject = ['tools', 'subprocess', 'agents', 'fs', 'systemPrompt', 'workspaceRegistry','commands'];
+ export interface Config {
+   updateSite:string; updatePublicKey:string; promptLocale:'zh-CN'|'en';
+   dataDirectory: string; queryNode: string; trustedKeys: TrustedKey[]; queryTimeoutMs: number;
+-  historyDays: number;
++  observeEnabled: boolean; inputEnabled: boolean; sampleMs: number; maxCapturesPerHour: number;
++  analysisIntervalMs: number; allowedLogPaths: string[]; historyDays: number;
+ }
+ export const Config: Schema<Config> = Schema.object({
+   updateSite: Schema.string().default(''), updatePublicKey: Schema.string().default(publisherKey), promptLocale: Schema.union(['zh-CN','en']).default('zh-CN'),
+@@ -40,6 +44,12 @@
+   queryNode: Schema.string().default('').description('查询进程 Node 路径；留空使用宿主运行时，要求 SQLite authorizer'),
+   trustedKeys: Schema.array(Schema.object({ id: Schema.string().required(), pem: Schema.string().required() })).default([]),
+   queryTimeoutMs: Schema.number().min(100).max(120000).step(1).default(3000),
++  observeEnabled: Schema.boolean().default(false).description('允许启动后台观察；保存此配置不会自行开始采样'),
++  inputEnabled: Schema.boolean().default(false).description('允许问道执行电脑键鼠辅助动作，仍遵循 DSH 应用授权'),
++  sampleMs: Schema.number().min(500).max(60000).step(1).default(2000),
++  maxCapturesPerHour: Schema.number().min(1).max(7200).step(1).default(120),
++  analysisIntervalMs: Schema.number().min(15000).max(3600000).step(1).default(30000),
++  allowedLogPaths: Schema.array(Schema.string()).default([]),
+   historyDays: Schema.number().min(1).max(3650).step(1).default(180),
+ });
+ 
+@@ -51,6 +61,13 @@
+   z.object({ action: z.literal('activate'), release_id: z.string() }),
+   z.object({ action: z.literal('rollback') }),
+ ]);
++const actionRequest = z.object({
++  method: z.enum(['activate', 'show', 'click', 'scroll', 'drag', 'pressKey', 'typeText', 'paste']),
++  app_id: z.string().min(1).optional().describe('Application selector returned by wendao_observe apps or find_apps. Alternatively use an observed params.appHandle.'),
++  params: z.record(z.string(), z.json()).describe('DSH CUA parameters. On Windows pass windowId for input. Click uses x,y in screenshot pixels; scroll adds deltaLinesX/Y; drag uses fromX,fromY,toX,toY; pressKey uses key; paste/typeText use text.'),
++}).strict().refine(a => a.app_id ? a.params.appHandle === undefined : typeof a.params.appHandle === 'string' && !!a.params.appHandle,
++  '请选择 app_id 或从同一会话观察得到的 params.appHandle');
++
+ /** Native DSH plugin; domain services do not launch another model or desktop runtime. */
+ export function apply(ctx: Context, config: Config): void {
+   void tradeManifestDate().then(date => {
+@@ -58,6 +75,7 @@
+     if (warning) ctx.logger.warn(warning);
+   }).catch(error => ctx.logger.warn('交易数据清单读取失败：' + String(error)));
+   const runner = new QueryRunner(ctx, config.queryNode, config.queryTimeoutMs);
++  const inputLock = { busy: false };
+   function openWorkspace(path: string) {
+     const root = join(path, '.wendao', 'data');
+     const registry = new Registry(join(root, 'knowledge'));
+@@ -66,8 +84,11 @@
+     const updates = new Updates(ctx, registry, portable, config.updateSite, config.updatePublicKey, config.promptLocale, () => player.context());
+     const knowledge = new KnowledgeService(registry, runner, () => player.context());
+     const packs = new PackManager(registry, runner, config.trustedKeys);
++    const observer = new ObserverService(ctx, player, {enabled: config.observeEnabled, sampleMs: config.sampleMs,
++      maxCapturesPerHour: config.maxCapturesPerHour, analysisIntervalMs: config.analysisIntervalMs,
++      allowedLogPaths: config.allowedLogPaths}, inputLock);
+     const game = gameTools(ctx, updates, portable, knowledge, path);
+-    return {root, path, registry, player, portable, updates, knowledge, packs, game};
++    return {root, path, registry, player, portable, updates, knowledge, packs, observer, game};
+   }
+   type Services = ReturnType<typeof openWorkspace>;
+   const workspaces = new Map<string, Services>();
+@@ -95,6 +116,11 @@
+       name: toolName, description,
+       parameters: { ...z.toJSONSchema(input), type: 'object' } as ToolDefinition['parameters'],
+       output: { schema: {}, render: (_args, value) => {
++        if (toolName === 'wendao_observe' && value && typeof value === 'object' && 'evidence' in value && Array.isArray(value.evidence)) {
++          const {evidence, ...metadata} = value;
++          // capture only returns image blocks delivered by the host's CUA tool pipeline.
++          return [{type:'text', text:JSON.stringify(metadata)}, ...evidence as unknown as ImageBlock[]];
++        }
+         // The Desktop command consumes the full geometry. Keep the chat transcript compact.
+         if (toolName === 'build_passive_tree_tool' && value && typeof value === 'object' && 'tree' in value) {
+           const {tree, ...summary} = value as {tree: {version: string; counts: unknown}; slot: number; revision: string};
+@@ -163,6 +189,15 @@
+     return args.action === 'inspect' ? packs.inspect(args.path, e.signal) : packs.install(args.path, args.activate, e.signal);
+   });
+   register('wendao_player', 'Manage local player characters, select the game context, record evidence-backed snapshots, inspect history or compare snapshots. Record only observed/provided fields; missing information stays unknown. Forget requires explicit user intent and confirm=true.', playerRequest, (args, _e, {player}) => player.run(args));
++  register('wendao_observe', 'Check DSH Computer Use with capabilities, list running apps with apps or search installed apps with find_apps. Use an app selector as app_id for windows, then pass app_id and window_id to state (accessibility tree) or capture (screenshot). Application consent belongs to DSH. Single observations do not need a player. Periodic start requires opt-in and a selected character; logs must be explicitly allowed.', observerRequest, (args, e, {observer}) => {
++    if (!e.agent) throw new ToolContextUnavailableError('Observation requires an owning DSH session');
++    return observer.execute(args, e.agent, e.signal);
++  });
++  register('wendao_action', 'Dispatch one user-authorized desktop assistance action through DSH CUA. Require fresh app/window handles from observation; selecting an app does not focus it. After dispatch observe the result before another action. Never treat dispatch as success or blindly retry uncertain input.', actionRequest, (raw, e, {observer}) => {
++    if (!config.inputEnabled) throw new WendaoError('INPUT_DISABLED', 'Enable inputEnabled in plugin settings for desktop assistance');
++    if (!e.agent) throw new ToolContextUnavailableError('Desktop actions require an owning session');
++    return observer.action(e.agent, actionRequest.parse(raw), e.signal);
++  });
+   register('wendao_upgrade','Upgrade Wendao from a user-selected local download folder or ZIP in this Desktop workspace. Read the installed dist/UPGRADE.md for the workflow. Use plan then prepare, let plugin_manager install the staged plugin, then complete to mount and verify. Use status to resume after restart and recover to restore the previous binding. Set accept_partial only after the user chooses the reduced dataset.',upgradeRequest,
+     (raw,e,s) => localUpgrade(ctx,s.updates,e.agent,upgradeRequest.parse(raw),e.signal,s.path));
+   function engineStatus(){
+@@ -172,7 +207,7 @@
+       return {path:receipt.engine,commit:info.commit};
+     }catch{return null;}
+   }
+-  register('wendao_status', 'Read the workspace, installed offline releases, selected player and PoB engine status.', z.object({}).strict(), (_,e,{root,path,updates,portable,player}) => {
++  register('wendao_status', 'Read installed offline releases, selected player and observation status. This does not test or activate desktop capabilities.', z.object({}).strict(), (_,e,{root,path,updates,portable,player,observer}) => {
+     const engine = engineStatus();
+     const packs = updates.packStatus(e.agent);
+     const jewels = portable.timeless(packs.active_portable_snapshot ?? undefined);
+@@ -183,14 +218,18 @@
+         data_commit: jewels?.commit ?? null, tables: Object.keys(jewels?.tables ?? {}),
+       },
+       updates: updates.status(updates.workspace(e.agent)), packs, active_portable_snapshot: packs.active_portable_snapshot,
+-      player: player.current() ?? null,
+-      capabilities: { offline_sql: true, offline_search: true },
++      player: player.current() ?? null, observation: observer.status(),
++      capabilities: { offline_sql: true, offline_search: true, computer_use_entry:computerUseEntry(ctx,e.agent), background_observation_enabled: config.observeEnabled, desktop_input_enabled: config.inputEnabled },
+     };
+   });
+-  ctx.on('agent/disposed', ({agent}) => { sections.delete(agent); });
++  ctx.on('agent/disposed', async ({agent}) => {
++    sections.delete(agent);
++    await Promise.all(Array.from(workspaces.values(), s => s.observer.stopFor(agent)));
++  });
+   ctx.effect(() => async () => {
+     lifetime.abort(new Error('Wendao plugin unloaded'));
+     for (const off of sections.values()) off();
++    await Promise.all(Array.from(workspaces.values(), s => s.observer.stop()));
+     await runner.close();
+     await Promise.allSettled([...operations]);
+     for (const s of workspaces.values()) { s.updates.close(); s.player.close(); s.registry.close(); }
