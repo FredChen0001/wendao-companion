@@ -25,7 +25,7 @@
 
    [Download the Wendao Companion kit and data pack from Baidu Netdisk](https://pan.baidu.com/s/1qkXVoQH7nyeFF8ED_XaPIw?pwd=1234) (access code `1234`)
 
-   In Windows File Explorer, right-click the **plugin kit** and select **Copy as path**. In the main chat of your Wendao workspace, type “Please install this plugin.” Paste the kit path on the next line and send the message. The first installation sets up Python, the PoB engine and the browser tools. Allow the permissions DSH requests for installation. Use the same steps for plugin upgrades.
+   In Windows File Explorer, right-click the **plugin kit** and select **Copy as path**. In the main chat of your Wendao workspace, type “Follow UPGRADE.md in this kit to install Wendao, install or enable a visible browser, and verify it by opening and reading a page.” Paste the kit path on the next line and send the message. The first installation sets up Python, the PoB engine and the browser tools. Allow the permissions DSH requests for installation. Use the same steps for plugin upgrades.
 
 5. **Install the data pack.** Once the plugin is installed:
 

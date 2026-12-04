@@ -60,7 +60,7 @@ export const gameRules = {
     }),
   ],
   trade_search_tool: [
-    "Query official PC leagues with leagues. Use lookup with item keywords to discover realm-specific item names, stat IDs and fields, or with field=group.field to get allowed options (including type_filters.rarity). For link supply the returned league ID, stat filters and/or field_filters. Use status only when requested. Description delegates bounded candidates to a subagent. A link does not check active listings.",
+    "Query official PC leagues with leagues. Use lookup with item keywords to discover realm-specific item names, stat IDs and fields, or with field=group.field to get allowed options (including type_filters.rarity). For link supply the returned league ID, stat filters and/or field_filters. Use status only when requested. Description delegates bounded candidates to a subagent. For actual listing prices, open the returned URL using the current session’s visible browser and read the matching listing, amount and currency. At a login or verification page, let the user sign in in that window and re-read the results. Check wendao_status and the actual session tools before diagnosing a missing provider. A link alone does not verify listings.",
     tradeRequest,
   ],
   build_read_tool: [

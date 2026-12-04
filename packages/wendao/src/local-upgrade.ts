@@ -1,4 +1,5 @@
 import type { Context } from '@deepseek-ai/cordis';
+import { browserStatus } from './browser-status.ts';
 import type { Agent } from '@deepseek-ai/dsh-agent';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, isAbsolute, join } from 'node:path';
@@ -53,7 +54,20 @@ export async function localUpgrade(ctx:Context, updates:Updates, agent:Agent | u
       throw Error(child.collected.stderr?.readFrom(0).text || '升级助手未返回完整记录');
     return JSON.parse(out.text);
   }
-  if (input.action!=='complete' && input.action!=='recover') return invoke(input.action);
+  function withBrowserStep(result: Record<string, unknown>, setup: unknown) {
+    if (!setup) return result;
+    const browser = browserStatus(ctx, agent);
+    if (browser.session_tools === 'available') {
+      return {...result, browser, next_browser_step:'复用当前会话的导航和页面读取工具，在可见窗口读取一个页面，确认浏览器验收结果。'};
+    }
+    const coreSettled = result.phase === 'verified' || result.phase === 'current';
+    return {...result, ...(coreSettled ? {core_phase:result.phase,phase:'browser_setup_required'} : {}), browser, browser_setup:setup,
+      next_browser_step:'本次套件安装还有浏览器步骤：检查提供方，已安装但关闭则启用；缺少时调用 browser_setup.if_missing。启用后用导航和页面快照验收。'};
+  }
+  if (input.action!=='complete' && input.action!=='recover') {
+    const result=await invoke(input.action);
+    return withBrowserStep(result, result.browser_setup);
+  }
   const state=await invoke('status');
   if (!['prepared','verified'].includes(state.phase) || state.workspace!==workspace || !state.previous) throw Error('没有当前工作区的升级记录');
   if (input.action==='recover') {
@@ -80,12 +94,13 @@ export async function localUpgrade(ctx:Context, updates:Updates, agent:Agent | u
     await updates.bind(workspace,state.data.directory,signal,active?.prompts.system,
       {before:state.previous.snapshot,after:state.target_snapshot});
   }
+  let verified;
   try {
-    const verified=await invoke('finish',state.transaction);
-    return {phase:verified.phase,version:packageInfo.version,engine:runtime.engine,updates:updates.status(workspace)};
+    verified=await invoke('finish',state.transaction);
   } catch (error) {
     if (state.data && state.previous.snapshot!==state.target_snapshot)
       await updates.restoreLocal(workspace,state.target_snapshot,state.previous.snapshot,signal);
     throw error;
   }
+  return withBrowserStep({phase:verified.phase,version:packageInfo.version,engine:runtime.engine,updates:updates.status(workspace)}, verified.browser_setup);
 }

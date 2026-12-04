@@ -328,7 +328,7 @@ def discover(args, current):
         sorted(set(current["datasets"]) - set(target["datasets"])) if target else []
     )
     guide = None
-    if kit and kit["plugin_version"] != current["version"]:
+    if kit:
         with zipfile.ZipFile(kit["path"]) as archive:
             if "UPGRADE.md" in archive.namelist():
                 if archive.getinfo("UPGRADE.md").file_size > 128 << 10:
@@ -363,10 +363,12 @@ def store_plugin(path, expected):
     return str(dest)
 
 
-def browser_for_host(source, dsh):
+def browser_for_host(source, dsh, expected=None):
     """Stage the optional provider bundle with official modules matching this Desktop."""
     with zipfile.ZipFile(source) as kit:
         meta = read_kit(kit)
+        if expected and any(meta.get(k) != expected.get(k) for k in ("browser_bundle", "plugin_sha256", "required_dsh", "recommended_dsh")):
+            raise ValueError("套件在选择后发生变化")
         if not supports_dsh(meta["required_dsh"], dsh):
             raise ValueError("当前 DSH 版本低于套件要求或与旧套件不匹配")
         version = meta["plugin_version"]
@@ -401,6 +403,19 @@ def browser_for_host(source, dsh):
         path = Path(tmp) / filename
         path.write_bytes(raw)
         return {"plugin": store_plugin(path, digest), "sha256": digest, "dsh": dsh}
+
+
+def browser_setup(kit, dsh):
+    if not kit or not kit.get("browser_bundle"):
+        return {}
+    staged = browser_for_host(kit["path"], dsh, kit)
+    return {"browser_setup": {
+        **staged,
+        "if_missing": {"tool": "plugin_manager", "arguments": {
+            "action": "install_bundle", "target": staged["plugin"], "enabled": True,
+        }},
+        "next": "在本次安装内检查当前 profile：已有可用提供方就复用，已安装但关闭则启用，缺少时执行 if_missing。随后在可见窗口导航并读取页面，完成浏览器验收。",
+    }}
 
 
 def stage_kit(kit):
@@ -547,6 +562,7 @@ def perform(args):
             "phase": "current",
             "version": current["version"],
             "snapshot": current["snapshot"],
+            **browser_setup(kit, args.dsh),
         }
     # The active binding comes from the Desktop session, never the global legacy receipt.
     previous = None
@@ -587,6 +603,7 @@ def perform(args):
         raise ValueError(
             "请把当前已装版本的原始套件 ZIP 也放到下载目录，或恢复原安装记录中的 TGZ，以便保留回退文件"
         )
+    browser = browser_setup(kit, args.dsh)
     prepared = stage_kit(kit) if plan["changes_plugin"] else previous or {}
     if plan["changes_data"]:
         releases = data_root / "releases"
@@ -616,6 +633,7 @@ def perform(args):
             os.replace(copy, helper)
     record = dict(
         phase="prepared",
+        **browser,
         transaction=uuid.uuid4().hex,
         workspace=args.workspace,
         previous=current,

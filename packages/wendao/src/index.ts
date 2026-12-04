@@ -26,6 +26,7 @@ import {gameRules,gameTools,type GameTool} from './game-tools.ts';
 import type { CommandInvocation, CommandResult } from '@deepseek-ai/dsh-commands';
 import { TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol';
 import type {} from '@deepseek-ai/dsh-typert-registry';
+import { browserStatus } from './browser-status.ts';
 import { registerSuggestions } from './suggestions.ts';
 import { uiRemote } from './ui-remote.ts';
 import type {ToolCallId} from '@deepseek-ai/dsh-llm';
@@ -206,7 +207,7 @@ export function apply(ctx: Context, config: Config): void {
     return args.action === 'inspect' ? packs.inspect(args.path, e.signal) : packs.install(args.path, args.activate, e.signal);
   });
   register('wendao_player', 'Manage local player characters, select the game context, record evidence-backed snapshots, inspect history or compare snapshots. Record only observed/provided fields; missing information stays unknown. Forget requires explicit user intent and confirm=true.', playerRequest, (args, _e, {player}) => player.run(args));
-  register('wendao_upgrade','Upgrade Wendao from a user-selected local download folder or ZIP in this Desktop workspace. Read the installed dist/UPGRADE.md for the workflow. Use plan then prepare, let plugin_manager install the staged plugin, then complete to mount and verify. Use status to resume after restart and recover to restore the previous binding. Set accept_partial only after the user chooses the reduced dataset.',upgradeRequest,
+  register('wendao_upgrade','Upgrade Wendao from a user-selected local download folder or ZIP in this Desktop workspace. Read the installed dist/UPGRADE.md for the workflow. Use plan then prepare, let plugin_manager install the staged plugin, then complete to mount and verify. For a Windows kit, finish browser_setup in the same installation request: reuse a working provider, enable a disabled one, or run if_missing through plugin_manager, then verify visible navigation and a page snapshot. current/verified describes the main kit. Use status to resume after restart and recover to restore the previous binding. Set accept_partial only after the user chooses the reduced dataset.',upgradeRequest,
     (raw,e,s) => localUpgrade(ctx,s.updates,e.agent,upgradeRequest.parse(raw),e.signal,s.path));
   function engineStatus(){
     try{
@@ -215,12 +216,12 @@ export function apply(ctx: Context, config: Config): void {
       return {path:receipt.engine,commit:info.commit};
     }catch{return null;}
   }
-  register('wendao_status', 'Read the workspace, installed offline releases, selected player and PoB engine status.', z.object({}).strict(), (_,e,{root,path,updates,portable,player}) => {
+  register('wendao_status', 'Read the workspace, installed offline releases, selected player, PoB engine and session browser capabilities.', z.object({}).strict(), (_,e,{root,path,updates,portable,player}) => {
     const engine = engineStatus();
     const packs = updates.packStatus(e.agent);
     const jewels = portable.timeless(packs.active_portable_snapshot ?? undefined);
     return {
-      workspace_path:path, data_directory:root, version: packageInfo.version, pob_engine: engine, platform: process.platform, node: process.version,
+      workspace_path:path, data_directory:root, version: packageInfo.version, pob_engine: engine, browser:browserStatus(ctx,e.agent), platform: process.platform, node: process.version,
       timeless: {
         status: !jewels ? 'missing' : jewels.commit === engine?.commit ? 'ready' : 'engine_mismatch',
         data_commit: jewels?.commit ?? null, tables: Object.keys(jewels?.tables ?? {}),

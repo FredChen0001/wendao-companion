@@ -10,7 +10,7 @@
 
 1. 用 wendao_status 记录插件版本、updates.workspace、updates.snapshot、PoB 引擎与提示词来源；用 Desktop「关于」或宿主信息读取实际 DSH 版本。调用 wendao_upgrade 的 status 检查有无 prepared 的事务，有则直接接续。
 2. 调用 plan，传 source、dsh_version。阅读返回的 upgrade_guide，按所选新版的迁移说明处理。工具读取各 ZIP 清单并按版本选择兼容套件，资料优先取最新导出。choose_data 表示需要指定 data 文件名；removed_datasets 和 removed_timeless_tables 分别表示会失去的数据集和珠宝种子表，向玩家展示差异，得到明确选择后才传 accept_partial。提示 incompatible_kits 时告知哪些包被跳过。用户提供资料 SHA-256 时传 sha256。
-3. 调用 prepare，传同样的输入，按计划中确定的文件名固定 kit、data。phase=current 表示已是目标状态。phase=prepared 表示本机已保存可安装的文件和恢复记录，读取返回的 plugin、data、target_version、target_snapshot。出现 requires_choice 时回到选择步骤。
+3. 调用 prepare，固定 plan 中的套件及资料文件名。首次安装在暂存主插件的同时返回 browser_setup；仅导入资料 ZIP 时没有此项。保存 plugin、browser_setup、data、target_version、target_snapshot。phase=prepared 时继续安装主插件；current/verified 只表示主插件和数据的状态。收到 browser_setup_required 或 browser_setup 时，在同一次安装内执行下方浏览器步骤，即使主插件已经是目标版本。出现 requires_choice 时回到选择步骤。
 4. 若 plugin 有值且目标版本尚未加载，用当前 profile 的 plugin_manager 安装该绝对 TGZ 路径。先 list_bundles；若宿主明确返回 already-installed，按管理器提示只移除问道 bundle 条目并安装 staged TGZ，保留用户配置并恢复原启用状态或按用户要求启用。遵循宿主确认。如果要求重启，请用户重开原工作区说“继续升级问道”。即使两次操作间插件暂不可用，也可以用下述稳定脚本 status 取回路径后继续。
 5. 在原工作区调用 wendao_upgrade complete。它核对当前加载的版本，挂载准备好的资料，校验工作区快照和引擎。最后用 wendao_status 报告插件版本、引擎提交、活动资料和 system_prompt_source。verified 或重新核实过的 current 表示主插件和资料核对完成。若显示 kit，正文来自套件；若显示 signed，正文来自先前验证过的签名发布。
 6. 如果安装失败或用户要求退回，先用 status 查看 previous、previous_runtime。调用 recover 还原本次变更的工作区绑定，依照返回的 previous_runtime.plugin 用 plugin_manager 恢复旧插件并核对旧引擎及快照。旧插件无 recover 时，用稳定脚本 cancel 记录**已经验收的恢复**。首次安装前没有旧插件时，如用户要求撤销，恢复无绑定状态并移除本次 bundle。若当前工作区已经另行切换快照，先报告冲突。
@@ -34,10 +34,10 @@ alpha.37 及以前的安装器只比较版本字符串。如果其 plan 将满�
 ## 安装并验收 DSH 浏览器工具
 
 1. 在用户当前 Desktop profile 调用 `plugin_manager` 的 `list_bundles`、`list_plugins`，并检查主会话工具清单。已有可用的浏览器提供方就复用；已安装但关闭时，用管理器返回的标识启用它。共享注册服务 `@deepseek-ai/dsh-browser-use` 本身还需要配合一个浏览器提供方。
-2. 缺少可用提供方时，从所选 Windows 套件提取新版 setup.py，执行 `python -I -B <脚本> browser --workspace W --source <套件 ZIP 绝对路径> --dsh <实际宿主版本>`。脚本先校验套件中浏览器 bundle 的摘要，再按实际宿主版本准备 DSH 官方浏览器模块，返回 plugin 路径和 SHA-256。在当前 Desktop 的 plugin_manager 调用 install_bundle，target 传返回的 TGZ 路径，enabled=true。首次安装这些依赖需要联网，遵循宿主的安装确认与重启提示。仅处理旧版精确匹配套件时，其脚本无 browser 操作，可以直接提取并校验 kit.json.browser_bundle 指定的 TGZ。
+2. 缺少可用提供方时，直接执行 prepare 返回的 browser_setup.if_missing（当前 profile 的 plugin_manager，action=install_bundle，target 为已校验的 TGZ 绝对路径，enabled=true）。首次安装依赖需要联网；按宿主提示授权或重启。如果记录来自旧安装器、没有 browser_setup，使用新版套件内 setup.py 的 browser 操作准备浏览器 TGZ；仅处理旧版精确匹配套件时，直接提取 kit.json.browser_bundle.file 并校验其 sha256 后安装。已有浏览器 bundle 但被禁用时，先启用并复用。
 3. Builds 查询使用有界面浏览器。已有提供方附加到可见窗口时直接复用。使用 Playwright MCP 启动浏览器时，核对实际生效的配置为 `mode: launch`、`headless: false`。若原配置为无头模式或沿用默认值，在当前 Desktop profile 的用户级 `cordis.patch.yml` 按实际提供方条目 ID 覆盖这两项，保留其余设置。条目 ID 以 `list_plugins` 返回为准；套件自带条目为 `wendao-build-browser`。修改用户级配置可跨插件重装保留。
 4. 配置生效后在原工作区开一个新主会话，再调用网页导航和页面快照工具。旧会话若提示 `browser tool belongs to another Session`，在新会话接续原查询。若报告找不到浏览器程序，在实际提供方条目的配置中将 `executablePath` 指向本机已安装的 Chromium 浏览器。
-5. 用浏览器打开 https://poe.ninja/poe1/builds ，确认桌面出现该浏览器窗口，并读取渲染后的赛季选择器和至少一个角色筛选项。若网页要求验证，让用户在可见浏览器中完成后继续。分别报告提供方名称、会话工具是否可用、网页验收结果；遇到阻塞时给出具体错误和接续步骤。
+5. 调用 wendao_status，查看 browser.provider 及 browser.session_tools；缺少会话工具时检查提供方配置和新主会话。使用实际的导航与页面快照读取 https://poe.ninja/poe1/builds ，确认桌面出现该浏览器窗口，并读取渲染后的赛季选择器和至少一个角色筛选项。若网页要求验证，让用户在可见浏览器中完成后继续。分别报告提供方名称、实际工具名和读到的页面内容。玩家要查国服在售时，在同一可见窗口打开 trade_search_tool 返回的市集链接；停在登录或验证页时，请玩家在该窗口完成后再读取商品、标价和通货。登录页本身不能说明提供方缺失。Playwright 的 launch 模式使用隔离会话，新会话可能需要重新登录。
 
 ## 安装 Timeless 数据
 
