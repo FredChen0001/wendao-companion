@@ -21,9 +21,12 @@
 1. **Install DSH Desktop.** Download and run the [latest official Windows x64 installer (.exe)](https://download.deepseek.com/desktop/dsh-latest-windows-x64.exe). We recommend the latest release; the kit accepts DSH versions at or above its minimum. Open DSH Desktop after installation.
 2. **Set up your API key and select a model.** Open **Settings → Models**, enter your API key in the DeepSeek section and save it. We recommend selecting `deepseek-flash` from the model list. You can create a key on the [DeepSeek Platform](https://platform.deepseek.com/).
 3. **Add your Wendao workspace.** In the sidebar, go to **Workspaces → Add Workspace** and select a local folder you plan to keep. Wendao will store your builds, character records and imported game data in `.wendao/data/` under that folder. Choose it carefully and avoid temporary folders or download directories that are regularly cleared.
-4. **Download both ZIPs and install the plugin first.** From Baidu Netdisk, download `wendao-windows-kit-v*.zip` (the Windows plugin kit) and `wendao-data-*.zip` (the game data pack). Leave both files zipped.
+4. **Download both ZIPs and install the plugin first.** Leave both files zipped.
 
-   [Download the Wendao Companion kit and data pack from Baidu Netdisk](https://pan.baidu.com/s/1qkXVoQH7nyeFF8ED_XaPIw?pwd=1234) (access code `1234`)
+   1. [Download the Windows x64 plugin kit (v0.1.0-alpha.38)](https://github.com/FredChen0001/wendao-companion/releases/download/v0.1.0-alpha.38/wendao-windows-kit-v0.1.0-alpha.38.zip)
+   2. [Download the offline game data pack (2026-12-03)](https://github.com/FredChen0001/wendao-companion/releases/download/data-2026-12-03/wendao-data-20261203T062055Z-eea827f0.zip)
+
+   Both ZIPs are also available from the [Baidu Netdisk mirror for users in China](https://pan.baidu.com/s/1qkXVoQH7nyeFF8ED_XaPIw?pwd=1234) (access code `1234`).
 
    In Windows File Explorer, right-click the **plugin kit** and select **Copy as path**. In the main chat of your Wendao workspace, type “Follow UPGRADE.md in this kit to install Wendao, install or enable a visible browser, and verify it by opening and reading a page.” Paste the kit path on the next line and send the message. The first installation sets up Python, the PoB engine and the browser tools. Allow the permissions DSH requests for installation. Use the same steps for plugin upgrades.
 

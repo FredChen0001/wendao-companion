@@ -21,9 +21,12 @@
 1. **安装 DSH Desktop。** 下载并运行[最新版本的官方 Windows x64 安装包（.exe）](https://download.deepseek.com/desktop/dsh-latest-windows-x64.exe)，建议使用最新版；问道套件接受达到或高于兼容下限的 DSH。安装完成后打开 DSH Desktop。
 2. **配置 API Key 并选择模型。** 打开「设置 → 模型」，在 DeepSeek 栏填入自己的 API Key 并保存。推荐在模型列表中选择 `deepseek-flash`。如果还没有密钥，可以先到 [DeepSeek 开放平台](https://platform.deepseek.com/)创建。
 3. **添加问道工作区。** 在侧栏找到「工作区」，点击「添加工作区」，选择一个打算长期保留的本地目录。问道以后会把你的构筑、角色记录和导入的游戏资料保存在这个目录的 `.wendao/data/` 下。请慎重选择，避免使用会被定期清理的下载目录或临时文件夹。
-4. **下载 Windows 套件和数据包，先安装插件。** 从百度网盘把 `wendao-windows-kit-v*.zip`（插件套件）和 `wendao-data-*.zip`（游戏数据包）都下载到本机，两个 ZIP 都无需解压。
+4. **下载两个 ZIP，先安装插件。** 两个文件都无需解压。
 
-   [从百度网盘下载 wendao-companion 套件和数据包](https://pan.baidu.com/s/1qkXVoQH7nyeFF8ED_XaPIw?pwd=1234)（提取码：`1234`）
+   1. [下载 Windows x64 插件套件（v0.1.0-alpha.38）](https://github.com/FredChen0001/wendao-companion/releases/download/v0.1.0-alpha.38/wendao-windows-kit-v0.1.0-alpha.38.zip)
+   2. [下载离线游戏资料包（2026-12-03）](https://github.com/FredChen0001/wendao-companion/releases/download/data-2026-12-03/wendao-data-20261203T062055Z-eea827f0.zip)
+
+   国内也可以从[百度网盘镜像](https://pan.baidu.com/s/1qkXVoQH7nyeFF8ED_XaPIw?pwd=1234)下载这两个文件（提取码：`1234`）。
 
    在 Windows 文件资源管理器中右键点击**插件套件**，选择「复制为路径」。回到问道工作区的主会话，输入“请按套件里的 UPGRADE.md 安装问道，同时安装或启用有界面浏览器，再打开一个页面并读取内容验证”，在下一行粘贴套件路径后发送。首次安装会准备 Python、PoB 引擎和所需浏览器能力。以后升级插件也可以用这个方法。中途需要获得权限的时候选择允许。
 
