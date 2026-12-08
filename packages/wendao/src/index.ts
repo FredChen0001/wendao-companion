@@ -27,6 +27,7 @@ import type { CommandInvocation, CommandResult } from '@deepseek-ai/dsh-commands
 import { TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol';
 import type {} from '@deepseek-ai/dsh-typert-registry';
 import { browserStatus } from './browser-status.ts';
+import { checkReleases, lastSuccessfulCheck, releaseCheckDescription } from './release-check.ts';
 import { registerSuggestions } from './suggestions.ts';
 import { uiRemote } from './ui-remote.ts';
 import type {ToolCallId} from '@deepseek-ai/dsh-llm';
@@ -216,12 +217,15 @@ export function apply(ctx: Context, config: Config): void {
       return {path:receipt.engine,commit:info.commit};
     }catch{return null;}
   }
-  register('wendao_status', 'Read the workspace, installed offline releases, selected player, PoB engine and session browser capabilities.', z.object({}).strict(), (_,e,{root,path,updates,portable,player}) => {
+  register('wendao_check_updates', releaseCheckDescription, z.object({}).strict(), (_,e,{registry,updates}) =>
+    checkReleases(registry.db, packageInfo.version, updates.packStatus(e.agent).active_release_id, e.signal));
+  register('wendao_status', 'Read the workspace, installed offline releases, last successful update-check time, selected player, PoB engine and session browser capabilities. Use wendao_check_updates to request fresh release information.', z.object({}).strict(), (_,e,{root,path,updates,portable,player,registry}) => {
     const engine = engineStatus();
     const packs = updates.packStatus(e.agent);
     const jewels = portable.timeless(packs.active_portable_snapshot ?? undefined);
     return {
       workspace_path:path, data_directory:root, version: packageInfo.version, pob_engine: engine, browser:browserStatus(ctx,e.agent), platform: process.platform, node: process.version,
+      last_successful_update_check_at: lastSuccessfulCheck(registry.db),
       timeless: {
         status: !jewels ? 'missing' : jewels.commit === engine?.commit ? 'ready' : 'engine_mismatch',
         data_commit: jewels?.commit ?? null, tables: Object.keys(jewels?.tables ?? {}),

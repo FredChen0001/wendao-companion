@@ -8,6 +8,12 @@
 
 首次公开请从已检查的干净源码和新的历史开始。完整 Windows ZIP 是安装入口，TGZ 用于已有运行时的环境。`dist/release/SHA256SUMS` 列出此次构建的文件和摘要。仅挑选核对过的附件；旧版套件、私有游戏资料包、个人工作区和密钥都可能与构建产物共处，不要上传整个 dist 目录。可选游戏数据见 [DATA-DOWNLOADS.md](DATA-DOWNLOADS.md)。
 
+## 更新插件可查询的推荐版本
+
+插件和资料包各自发布。确认对应 ZIP 的 GitHub Release 附件和百度网盘镜像就绪后，更新网站项目 `wendao-dsh/frontend/public/releases/wendao-companion.json`，仅修改本次发布的条目及其下载地址、提取码。插件使用套件的完整 SemVer 版本号。资料包使用导出清单的完整 `release_id`（含 UTC 导出时间及后缀），将旧的官方 ID 保留在 `other_official_releases`，以便区分以前发布的包和用户自行导出的资料。
+
+部署后核对[线上清单](https://www.poeagent.com/releases/wendao-companion.json)，在问道工作区询问“检查问道插件和资料包更新”。`wendao_check_updates` 每次读取线上清单。`wendao_status` 仅从工作区读取上次成功检查时间。
+
 ## GitHub 仓库简介与 Topics
 
 创建公开仓库后，在 About 填入以下简介，并在 Topics 中分别添加下列标签。GitHub 仓库主题需要在仓库设置中填写。[GitHub 仓库搜索说明](https://docs.github.com/en/search-github/searching-on-github/searching-for-repositories)

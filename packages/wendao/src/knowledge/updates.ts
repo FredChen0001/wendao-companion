@@ -79,12 +79,20 @@ type Plan = {
 const systemFile = "prompts/system.md";
 const legacySlots = ["persona", "rules", "season"] as const;
 const baseline=readFileSync(new URL("../" + systemFile, import.meta.url),"utf8");
+const checkGuidance = readFileSync(new URL("../prompts/update-check.md", import.meta.url), "utf8").trim();
 
-function effectivePrompt(active: Active) {
+function dataPrompt(active: Active) {
   if (active.prompts.system) return { source: "signed", text: active.prompts.system };
   const legacy = legacySlots.map(slot => active.prompts[slot]).filter(Boolean);
   if (legacy.length) return { source: "legacy", text: legacy.join("\n\n") };
   return { source: "kit", text: baseline };
+}
+
+function effectivePrompt(active: Active | null) {
+  if (!active) return {source: "kit", text: checkGuidance};
+  const prompt = dataPrompt(active);
+  const body = prompt.text.trimEnd();
+  return {source: prompt.source, text: body.endsWith(checkGuidance) ? body : body + "\n\n" + checkGuidance};
 }
 
 function safe(name: string) {
@@ -184,8 +192,7 @@ export class Updates {
     this.ctx.emit("system-prompt/change");
   }
   prompt(agent: Agent) {
-    const active = this.pinned(agent);
-    return active ? effectivePrompt(active).text : "";
+    return effectivePrompt(this.pinned(agent)).text;
   }
   workspace(agent?: Agent) {
     if (!agent || agent.session.header.origin === "subagent") return;

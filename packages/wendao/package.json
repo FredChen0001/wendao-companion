@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-wendao",
-  "version": "0.1.0-alpha.38",
+  "version": "0.1.0-alpha.39",
   "description": "流放之路（Path of Exile 1）资料查询与 PoB 构筑规划助手。A DeepSeek Harness (DSH) plugin for game lookup and Path of Building analysis.",
   "keywords": [
     "pathofexile",
@@ -32,7 +32,8 @@
     "cordis.patch.yml",
     "locale",
     "assets",
-    "prompts/system.md"
+    "prompts/system.md",
+    "prompts/update-check.md"
   ],
   "dsh": {
     "bundle": {
