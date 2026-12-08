@@ -1,20 +1,17 @@
-# 问道助手 · 流放之路资料查询与 PoB 构筑规划
-
-> **免费使用 PoeAgent**：玩《流放之路》遇到机制或构筑问题？打开 [www.poeagent.com](https://www.poeagent.com/) 直接提问。
+# 问道助手 ·《流放之路 1》AI Agent
 
 [English](README.md) · [许可证](LICENSE) · [第三方来源](THIRD_PARTY_NOTICES.md)
 
-**问道助手**是给《流放之路 1》（Path of Exile / PoE1）玩家用的资料查询与 Build 规划助手。它运行在 **DeepSeek Harness（DSH）** 上，这是 DeepSeek 开发的开源 AI 助手平台。打开桌面应用，选一个本地文件夹作为工作区，就可以用中文提问，让 Agent 帮你翻资料、读自己的角色，再用 **Path of Building（PoB）** 验证改动。[了解 DSH](https://github.com/deepseek-ai/deepseek-harness) · [了解 Path of Building](https://github.com/PathOfBuildingCommunity/PathOfBuilding)
+**在聊天里问机制、贴 PoB、挑装备。** 问道是 DeepSeek Harness（DSH）桌面端的《流放之路 1》AI 插件。DSH 是 DeepSeek 的开源 AI 助手平台。装好配套资料包后，你可以用自己的话提问，问道会按问题查 PoE Wiki、赛季攻略或游戏数据库，用中文解释答案，并指出依据来自哪个条目。[了解 DSH](https://github.com/deepseek-ai/deepseek-harness)
 
-### 从一个游戏问题开始
+**“Boss 的物理重击我总扛不住，换这件胸甲有用吗？”** 把你的 PoB 分享码和候选胸甲的物品文本贴进聊天。问道可以查看你的装备、技能和天赋，用本地 Path of Building（PoB）引擎分别计算换装前后的构筑，列出两套配装各自能扛住的最大单次物理击中，以及主技能 DPS。你可以据此决定这件胸甲值不值得买。[了解 Path of Building](https://github.com/PathOfBuildingCommunity/PathOfBuilding)
 
-**“柳条人的典狱长之臂，低阶和高阶究竟差在哪？”** 挂载配套资料后，问道可以从本地 Wiki 和赛季文档找出处，再用游戏数据库核对具体数值。只记得中文俗称时也可以直接问，让助手对照中英文名称。查机制、宝石等级、装备词缀或补丁变化，都可以从这个入口开始。
+你也可以直接问：
 
-**“这是我的 PoB。我经常扛不住 Boss 的物理重击，下一件装备该换什么？”** 导入分享码后，Agent 可以结合你的生命、物理最大承受击中、主技能连法和天赋，解释当前短板，帮你安排升级顺序。想验证方案，可以把原构筑和候选方案放在不同槽位，让本地 PoB 引擎重算，对比换装前后的物理最大承受击中和 DPS，再决定值不值得换。五个槽位都能查看装备、天赋和技能，也能导出分享码。
+- **查机制**　“柳条人的低阶典狱长之臂和高阶典狱长之臂差在哪？帮我对照两者的具体属性。”
+- **找装备**　“我玩国服，这赛季想买一枚总冰抗至少 30% 的稀有戒指，帮我生成市集搜索链接。”
 
-**“给我找一枚补冰抗的稀有戒指，总冰抗至少 30%。”** 确定缺什么后，可以让助手按区服、赛季、物品和词缀生成市集搜索链接，也可以先查 poe.ninja 行情估价。聊天框上方会在合适时给出相关的下一步；点击填入草稿，还能继续加条件。
-
-**运行平台：仅支持 Windows x64 版 DSH Desktop。** 本地查询的资料范围取决于已挂载的数据包，实时行情和社区构筑浏览需要联网。
+**想先免费问一个 PoE 问题？** 打开 [PoeAgent 网页版](https://www.poeagent.com/)即可提问。要在自己的工作区导入构筑、比较换装，请按下方指南安装问道插件。桌面插件支持 Windows x64 版 DSH Desktop。
 
 ## 在 DSH 中使用
 

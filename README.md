@@ -1,20 +1,17 @@
-# Wendao Companion · Path of Exile lookup and PoB build planning
-
-> **Try PoeAgent for free.** Have a Path of Exile mechanics or build question? Ask it directly at [www.poeagent.com](https://www.poeagent.com/).
+# Wendao Companion · An AI agent for Path of Exile 1
 
 [简体中文](README.zh-CN.md) · [License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
-**Wendao Companion** helps Path of Exile 1 (PoE1) players look up game mechanics and plan a build around the character they actually play. It runs in **DeepSeek Harness (DSH)**, DeepSeek’s open-source AI assistant platform. Choose a local folder in the desktop app and ask questions in Chinese or English. The agent can find a source, inspect your character or check an upgrade with **Path of Building (PoB)**. [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) · [Path of Building](https://github.com/PathOfBuildingCommunity/PathOfBuilding)
+**Ask about a mechanic, paste your PoB, or find your next upgrade in chat.** Wendao Companion is a Path of Exile 1 plugin for DeepSeek Harness (DSH), DeepSeek’s open-source AI assistant platform. With the offline data pack installed, ask a question in English or Chinese. The agent looks up the relevant PoE Wiki entries, league guides, or game data, then explains the answer and shows you where it came from. [About DSH](https://github.com/deepseek-ai/deepseek-harness)
 
-### Start with a question from your game
+**“Physical hits from bosses keep killing me. Would this body armour help?”** Paste your PoB share code and the item's text into chat. Wendao can inspect your gear, skills, and passives, then use the local Path of Building (PoB) engine to calculate your build with each item equipped. Compare the biggest physical hit you can survive and your main skill's DPS before deciding whether to buy the upgrade. [About Path of Building](https://github.com/PathOfBuildingCommunity/PathOfBuilding)
 
-**“What changes between a Lesser and a Greater Warden’s Arm on my Wickerman?”** With the data pack mounted, Wendao can find the relevant local Wiki entry or league guide and check the numbers in the game database. Ask about gem levels, item modifiers or patch changes, and follow the answer back to its source. If you only know a Chinese nickname, ask Wendao to match it to the English term.
+You can also ask:
 
-**“Here’s my PoB. Heavy physical hits from bosses keep killing me. Which item should I replace first?”** Import your share code so the agent can review your life pool, maximum physical hit taken, main skill links and passives, then suggest an upgrade order. Keep your original build in one slot and try a gear change in another. The local PoB engine recalculates both builds so you can compare maximum physical hit taken and DPS before deciding whether the upgrade is worthwhile. Each of the five slots lets you inspect gear, passives and skills and export a share code.
+- **Look up a mechanic.** “What changes if I swap a Lesser Warden’s Arm for a Greater Warden’s Arm on my Wickerman? Show me the stats side by side.”
+- **Find gear.** “I play on the China realm. Give me a trade search for a rare ring with at least 30% total cold resistance in the current league.”
 
-**“Find me a rare ring with at least 30% total cold resistance.”** Once you know what the character needs, ask for a trade search using your realm, league and modifiers, or check poe.ninja prices first. When there is a useful follow-up, a suggestion above the composer fills in an editable question.
-
-**Supported platform: DSH Desktop for Windows x64 only.** Local lookup covers the datasets mounted in your workspace. Live prices and community build browsing require internet access.
+**Want to ask a PoE question for free?** Try [PoeAgent in your browser](https://www.poeagent.com/). To import your own build and compare gear in a local workspace, follow the desktop plugin setup below. The plugin supports DSH Desktop on Windows x64.
 
 ## Use in DSH
 
